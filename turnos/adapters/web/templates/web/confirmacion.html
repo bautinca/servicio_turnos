@@ -1,0 +1,20 @@
+{% extends "web/base.html" %}
+
+{% block titulo %}Turno confirmado{% endblock %}
+
+{% block contenido %}
+    <h1>Turno confirmado</h1>
+
+    <dl>
+        <dt>Paciente</dt>
+        <dd>{{ nombre_completo }}</dd>
+        <dt>Email</dt>
+        <dd>{{ email }}</dd>
+        <dt>Día</dt>
+        <dd id="fecha-turno">{{ fecha|date:"l d/m/Y" }}</dd>
+        <dt>Horario</dt>
+        <dd id="hora-turno">{{ franja.hora|time:"H:i" }} ({{ franja.nombre }})</dd>
+    </dl>
+
+    <p><a href="{% url 'web:home' %}">Volver al inicio</a></p>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "web/base.html" %}
+
+{% block titulo %}Elegí día y horario{% endblock %}
+
+{% block contenido %}
+    <h1>Solicitar turno</h1>
+    <p>Paso 2 de 2: día y horario para {{ paciente.nombre_completo }} ({{ paciente.email }})</p>
+
+    {% if error %}
+        <p role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form method="get" action="{% url 'web:elegir_horario' %}">
+        <fieldset>
+            <legend>Día</legend>
+            <p>
+                <label for="{{ fecha_form.fecha.id_for_label }}">{{ fecha_form.fecha.label }}</label>
+                <input type="date" name="fecha" id="{{ fecha_form.fecha.id_for_label }}"
+                       min="{{ fecha_minima|date:'Y-m-d' }}"
+                       {% if fecha %}value="{{ fecha|date:'Y-m-d' }}"{% endif %} required>
+                {% if fecha_form.fecha.errors %}<span role="alert">{{ fecha_form.fecha.errors|join:" " }}</span>{% endif %}
+            </p>
+            <p>Atendemos de lunes a viernes, a partir del {{ fecha_minima|date:"d/m/Y" }}.</p>
+            <button type="submit">Ver horarios</button>
+        </fieldset>
+    </form>
+
+    {% if reserva %}
+        <form method="post" action="{% url 'web:elegir_horario' %}">
+            {% csrf_token %}
+            {{ reserva.fecha }}
+            <fieldset>
+                <legend>Horarios disponibles el {{ fecha|date:"l d/m/Y" }}</legend>
+                {{ reserva.franja }}
+                {% if reserva.franja.errors %}<span role="alert">{{ reserva.franja.errors|join:" " }}</span>{% endif %}
+            </fieldset>
+            <p><button type="submit">Confirmar turno</button></p>
+        </form>
+    {% endif %}
+
+    <p><a href="{% url 'web:datos_del_paciente' %}">Volver a mis datos</a></p>
+{% endblock %}

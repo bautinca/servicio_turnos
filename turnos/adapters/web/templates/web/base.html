@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Turnos{% endblock %} | Odontología</title>
+</head>
+<body>
+    <header>
+        <p><a href="{% url 'web:home' %}">Odontología</a></p>
+    </header>
+
+    <main>
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>Atención de lunes a viernes: mañana 10:00, tarde 16:00 y noche 20:00.</p>
+    </footer>
+</body>
+</html>

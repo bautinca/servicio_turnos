@@ -1,12 +1,24 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Servicio de turnos</title>
-</head>
-<body>
+{% extends "web/base.html" %}
+
+{% block titulo %}Inicio{% endblock %}
+
+{% block contenido %}
     <h1>Servicio de turnos</h1>
-    <button type="button" id="solicitar-turno">Solicitar turno</button>
-</body>
-</html>
+
+    <p>Reservá tu turno en la odontología en dos pasos: completá tus datos y elegí el día y el horario.</p>
+
+    <section>
+        <h2>Horarios de atención</h2>
+        <p>De lunes a viernes, con tres turnos por día:</p>
+        <ul>
+            {% for franja in franjas %}
+                <li>{{ franja.etiqueta }}</li>
+            {% endfor %}
+        </ul>
+        <p>Los turnos se reservan con al menos un día de anticipación.</p>
+    </section>
+
+    <form method="get" action="{% url 'web:datos_del_paciente' %}">
+        <button type="submit" id="solicitar-turno">Solicitar turno</button>
+    </form>
+{% endblock %}
