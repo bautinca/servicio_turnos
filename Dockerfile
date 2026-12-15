@@ -53,4 +53,6 @@ USER app
 ENV PORT=8000
 EXPOSE 8000
 
-CMD ["sh", "-c", "exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT} --workers ${WEB_CONCURRENCY:-2} --access-logfile - --error-logfile -"]
+# Con RUN_MIGRATIONS_ON_START=1 aplica las migraciones antes de arrancar (para planes sin
+# preDeployCommand, como el gratuito de Render). Si la migración falla, el contenedor no arranca.
+CMD ["sh", "-c", "if [ \"$RUN_MIGRATIONS_ON_START\" = 1 ]; then python manage.py migrate --noinput || exit 1; fi; exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT} --workers ${WEB_CONCURRENCY:-2} --access-logfile - --error-logfile -"]

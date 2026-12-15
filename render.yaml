@@ -14,16 +14,19 @@ projects:
             runtime: docker
             dockerfilePath: ./Dockerfile # etapa final del Dockerfile: `prod` (gunicorn)
             region: virginia # inmutable; la región de Render más cercana a Sudamérica
-            plan: 0.5c-512mb # "Starter": 0.5 CPU, 512 MB
+            # Plan gratuito: se apaga tras 15 min sin tráfico y no admite preDeployCommand,
+            # por eso las migraciones corren al arrancar (RUN_MIGRATIONS_ON_START).
+            plan: free
             branch: staging
             autoDeployTrigger: checksPass # despliega solo si el CI de GitHub pasó
-            preDeployCommand: python manage.py migrate --noinput
             healthCheckPath: /health/
             envVars:
               - key: DJANGO_SECRET_KEY
                 generateValue: true
               - key: DJANGO_DEBUG
                 value: "0"
+              - key: RUN_MIGRATIONS_ON_START
+                value: "1"
               # ALLOWED_HOSTS y CSRF_TRUSTED_ORIGINS se completan solos con
               # RENDER_EXTERNAL_HOSTNAME (ver config/settings.py).
               - key: POSTGRES_HOST
@@ -50,8 +53,9 @@ projects:
         databases:
           - name: turnos-staging-db
             region: virginia # misma región que el servicio web (red privada)
-            plan: 0.1c-256mb # 0.1 CPU, 256 MB
-            diskSizeGB: 1
+            # Plan gratuito: 1 GB fijo, sin backups y VENCE a los 30 días de creada (luego
+            # 14 días de gracia y se borra). Solo puede haber una base gratuita por workspace.
+            plan: free
             postgresMajorVersion: "17" # igual que en desarrollo
             databaseName: turnos
             user: turnos
