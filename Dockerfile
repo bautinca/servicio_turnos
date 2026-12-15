@@ -3,7 +3,9 @@ FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    # Cachés fuera de /app: en el CI la carpeta montada pertenece a otro usuario y no es escribible
+    RUFF_CACHE_DIR=/tmp/.ruff_cache
 
 # Usuario no-root con UID/GID 1000 (el habitual del primer usuario en Linux), para que los
 # archivos generados desde el contenedor en el volumen montado queden a nombre del usuario del host.
