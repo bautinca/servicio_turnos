@@ -1,0 +1,32 @@
+{% extends "web/base.html" %}
+
+{% block titulo %}Tus datos{% endblock %}
+
+{% block contenido %}
+    <h1>Solicitar turno</h1>
+    <p>Paso 1 de 2: tus datos</p>
+
+    <form method="post" action="{% url 'web:datos_del_paciente' %}" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <fieldset>
+            <legend>Datos del paciente</legend>
+            {% for campo in form %}
+                <p>
+                    {{ campo.label_tag }}
+                    {{ campo }}
+                    {% if campo.errors %}<span role="alert">{{ campo.errors|join:" " }}</span>{% endif %}
+                </p>
+            {% endfor %}
+        </fieldset>
+
+        <p>
+            <a href="{% url 'web:home' %}">Cancelar</a>
+            <button type="submit">Siguiente</button>
+        </p>
+    </form>
+{% endblock %}
