@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main, staging, prod]
+  pull_request:
+    branches: [main, staging, prod]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Valores descartables: la base de CI se destruye al terminar.
+      - name: Crear .env para CI
+        run: |
+          cat > .env <<'EOF'
+          DJANGO_SECRET_KEY=ci-secret-key
+          DJANGO_DEBUG=0
+          DJANGO_ALLOWED_HOSTS=localhost
+          POSTGRES_DB=turnos
+          POSTGRES_USER=turnos
+          POSTGRES_PASSWORD=ci-password
+          EOF
+
+      - name: Construir imágenes
+        run: docker compose build
+
+      - name: Lint
+        run: |
+          docker compose run --rm --no-deps web ruff check .
+          docker compose run --rm --no-deps web ruff format --check .
+
+      - name: Tests unitarios
+        run: docker compose run --rm --no-deps web pytest -m unit
+
+      - name: Tests de integración
+        run: docker compose run --rm web pytest -m integration
+
+      - name: Tests de aceptación
+        run: docker compose run --rm web pytest -m acceptance
+
+      - name: Bajar contenedores
+        if: always()
+        run: docker compose down -v

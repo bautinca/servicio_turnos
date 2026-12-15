@@ -1,0 +1,13 @@
+from pathlib import Path
+
+import pytest
+
+TESTS_DIR = Path(__file__).parent
+
+
+def pytest_collection_modifyitems(items):
+    """Marca cada test según su carpeta: permite `pytest -m unit`, etc."""
+    for item in items:
+        layer = Path(item.fspath).relative_to(TESTS_DIR).parts[0]
+        if layer in {"unit", "integration", "acceptance"}:
+            item.add_marker(getattr(pytest.mark, layer))

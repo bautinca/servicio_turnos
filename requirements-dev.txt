@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest==8.4.2
+pytest-django==4.14.0
+pytest-bdd==8.1.0
+pytest-cov==6.3.0
+ruff==0.17.7
