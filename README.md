@@ -77,5 +77,25 @@ Cada test se marca automáticamente según su carpeta (`unit`, `integration`, `a
 | `prod` | Despliegue a producción para clientes. |
 
 Flujo: `main → staging → prod` mediante pull requests. El CI (`.github/workflows/ci.yml`) corre lint y
-los tres niveles de tests en cada push y PR a cualquiera de las tres ramas. Los despliegues de staging
-y prod quedan pendientes.
+los tres niveles de tests en cada push y PR a cualquiera de las tres ramas, y verifica que la imagen
+de producción se construya.
+
+## Despliegue (Render)
+
+La infraestructura está declarada en [`render.yaml`](render.yaml) (Render Blueprint).
+
+| Ambiente | Rama | Recursos |
+|---|---|---|
+| Staging | `staging` | `turnos-staging-web` (Docker) + `turnos-staging-db` (PostgreSQL 17) |
+| Producción | `prod` | Pendiente |
+
+- **Imagen:** el `Dockerfile` tiene tres etapas. `dev` (usada por docker-compose y CI) y `prod`
+  (la que construye Render: sin dependencias de desarrollo, estáticos con WhiteNoise, gunicorn).
+- **Deploy automático:** al hacer push a `staging`, Render despliega solo si el CI pasó
+  (`autoDeployTrigger: checksPass`).
+- **Migraciones:** corren antes de cada deploy (`preDeployCommand`). Si fallan, el deploy se cancela
+  y sigue activa la versión anterior.
+- **Health check:** `GET /health/` responde 200 si la app y la base responden; si no, 503 y Render no
+  envía tráfico a esa instancia.
+- **Secretos:** `DJANGO_SECRET_KEY` la genera Render; las credenciales de PostgreSQL se inyectan desde
+  la base. La base no acepta conexiones desde internet, solo desde la red privada de Render.

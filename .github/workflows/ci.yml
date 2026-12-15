@@ -41,6 +41,10 @@ jobs:
       - name: Tests de aceptación
         run: docker compose run --rm web pytest -m acceptance
 
+      # Misma imagen que construye Render: detecta un build roto antes del despliegue.
+      - name: Construir imagen de producción
+        run: docker build --target prod -t servicio-turnos:prod .
+
       - name: Bajar contenedores
         if: always()
         run: docker compose down -v

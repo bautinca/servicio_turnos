@@ -18,7 +18,9 @@ services:
       retries: 10
 
   web:
-    build: .
+    build:
+      context: .
+      target: dev
     command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
     environment:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Falta DJANGO_SECRET_KEY en .env (ver .env.example)}

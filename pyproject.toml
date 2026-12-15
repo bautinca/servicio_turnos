@@ -8,6 +8,8 @@ DJANGO_SETTINGS_MODULE = "config.settings"
 testpaths = ["tests"]
 bdd_features_base_dir = "tests/acceptance/features"
 addopts = "-ra --strict-markers -p no:cacheprovider"
+# collectstatic solo corre en la imagen de producción; en tests no existe staticfiles/
+filterwarnings = ["ignore:No directory at.*staticfiles:UserWarning"]
 markers = [
     "unit: tests unitarios (sin base de datos ni I/O)",
     "integration: tests de integración (Django + PostgreSQL)",

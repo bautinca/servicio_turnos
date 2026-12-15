@@ -1,0 +1,58 @@
+# Infraestructura en Render (Blueprint). Referencia: https://render.com/docs/blueprint-spec
+#
+# Ambiente de STAGING: lo despliega la rama `staging` para que lo valide el PO.
+# Ningún secreto va en este archivo: la SECRET_KEY la genera Render y las credenciales
+# de la base se inyectan desde la propia base.
+
+projects:
+  - name: servicio-turnos
+    environments:
+      - name: staging
+        services:
+          - type: web
+            name: turnos-staging-web
+            runtime: docker
+            dockerfilePath: ./Dockerfile # etapa final del Dockerfile: `prod` (gunicorn)
+            region: virginia # inmutable; la región de Render más cercana a Sudamérica
+            plan: 0.5c-512mb # "Starter": 0.5 CPU, 512 MB
+            branch: staging
+            autoDeployTrigger: checksPass # despliega solo si el CI de GitHub pasó
+            preDeployCommand: python manage.py migrate --noinput
+            healthCheckPath: /health/
+            envVars:
+              - key: DJANGO_SECRET_KEY
+                generateValue: true
+              - key: DJANGO_DEBUG
+                value: "0"
+              # ALLOWED_HOSTS y CSRF_TRUSTED_ORIGINS se completan solos con
+              # RENDER_EXTERNAL_HOSTNAME (ver config/settings.py).
+              - key: POSTGRES_HOST
+                fromDatabase:
+                  name: turnos-staging-db
+                  property: host
+              - key: POSTGRES_PORT
+                fromDatabase:
+                  name: turnos-staging-db
+                  property: port
+              - key: POSTGRES_DB
+                fromDatabase:
+                  name: turnos-staging-db
+                  property: database
+              - key: POSTGRES_USER
+                fromDatabase:
+                  name: turnos-staging-db
+                  property: user
+              - key: POSTGRES_PASSWORD
+                fromDatabase:
+                  name: turnos-staging-db
+                  property: password
+
+        databases:
+          - name: turnos-staging-db
+            region: virginia # misma región que el servicio web (red privada)
+            plan: 0.1c-256mb # 0.1 CPU, 256 MB
+            diskSizeGB: 1
+            postgresMajorVersion: "17" # igual que en desarrollo
+            databaseName: turnos
+            user: turnos
+            ipAllowList: [] # sin acceso desde internet: solo desde la red privada de Render
