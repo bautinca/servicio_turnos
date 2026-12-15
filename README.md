@@ -93,8 +93,12 @@ La infraestructura está declarada en [`render.yaml`](render.yaml) (Render Bluep
   (la que construye Render: sin dependencias de desarrollo, estáticos con WhiteNoise, gunicorn).
 - **Deploy automático:** al hacer push a `staging`, Render despliega solo si el CI pasó
   (`autoDeployTrigger: checksPass`).
-- **Migraciones:** corren antes de cada deploy (`preDeployCommand`). Si fallan, el deploy se cancela
-  y sigue activa la versión anterior.
+- **Plan gratuito (staging):** el servicio web se apaga tras 15 min sin tráfico (la siguiente visita
+  tarda ~1 min) y la base **vence a los 30 días** de creada, sin backups. Solo puede haber una base
+  gratuita por workspace.
+- **Migraciones:** como el plan gratuito no admite `preDeployCommand`, corren al arrancar el
+  contenedor (`RUN_MIGRATIONS_ON_START=1`). Si fallan, el contenedor no arranca, el health check
+  falla y sigue activa la versión anterior.
 - **Health check:** `GET /health/` responde 200 si la app y la base responden; si no, 503 y Render no
   envía tráfico a esa instancia.
 - **Secretos:** `DJANGO_SECRET_KEY` la genera Render; las credenciales de PostgreSQL se inyectan desde
